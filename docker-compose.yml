@@ -1,0 +1,40 @@
+services:
+  it-tools:
+    # Option 1: Use pre-built image (recommended for most users)
+    image: corentinth/it-tools:latest
+    
+    # Option 2: Build from source using custom Dockerfile
+    # build: .
+    
+    container_name: it-tools    
+    ports:
+      - "8080:80"  # Map port 8080 on host to port 80 in container    
+    restart: unless-stopped
+
+  cloudflare_tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflare-it-tools-tunnel
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run", "--token", "eyJhIjoiZTA4NzAyMjg0YTVmMDMwOTQxMGMyZWYzOGJiNGQ3N2IiLCJ0IjoiMGEyN2IxZmEtYjQ0OC00OTQ0LWI4ZWUtZWRhY2E5M2YzMGFjIiwicyI6IlltUXhOelE1WVRndFpUbGxNQzAwTVRNNUxUa3pOREF0WlRBNU5Ea3lOV1kxWVRnMSJ9"]
+
+    # Optional: Add health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    
+    # Optional: Set resource limits
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 128M
+
+# Optional: Create a network
+networks:
+    it-tools-net:
+        ipam:
+            driver: default
